@@ -1,0 +1,91 @@
+package App;
+
+import java.util.Scanner;
+
+public class ModuloFinanceiroSimplesParaProdutos {
+
+    // Lê um double aceitando vírgula OU ponto como separador decimal
+    private static double lerDouble(Scanner sc, String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String txt = sc.nextLine().trim().replace(",", ".");
+            if (txt.isEmpty()) {
+                System.out.println("Digite um número. Ex.: 10,50 ou 10.50");
+                continue;
+            }
+            try {
+                return Double.parseDouble(txt); // converte String -> double
+            } catch (NumberFormatException e) {
+                System.out.println("Valor inválido. Tente novamente (ex.: 10,50 ou 10.50).");
+            }
+        }
+    }
+
+    // Lê um inteiro com validação simples
+    private static int lerInt(Scanner sc, String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String txt = sc.nextLine().trim();
+            if (txt.isEmpty()) {
+                System.out.println("Digite um número inteiro. Ex.: 5");
+                continue;
+            }
+            try {
+                return Integer.parseInt(txt);
+            } catch (NumberFormatException e) {
+                System.out.println("Inteiro inválido. Tente novamente. Ex.: 5");
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.println("# Módulo Financeiro Simples para Produtos");
+
+        // 1) Entradas (sem usar Locale)
+        System.out.print("Nome do produto: ");
+        String nomeProduto = sc.nextLine();
+
+        double precoCompra = lerDouble(sc, "Preço de compra (ex.: 10,50 ou 10.50): R$ ");
+        double precoVenda  = lerDouble(sc, "Preço de venda  (ex.: 15,90 ou 15.90): R$ ");
+        int quantidade     = lerInt(sc, "Quantidade vendida (inteiro): ");
+        double descontoPct = lerDouble(sc, "Desconto aplicado (% sobre o preço de venda): ");
+
+        // 2) Constante de imposto
+        final double IMPOSTO_PCT = 8.0;
+
+        // 3) Cálculos
+        double receitaTotal = precoVenda * quantidade; // sem desconto
+
+        double descontoUnitario = precoVenda * (descontoPct / 100.0);
+        double precoComDesc = precoVenda - descontoUnitario;
+        double receitaAposDesconto = precoComDesc * quantidade;
+
+        double custoTotal   = precoCompra * quantidade;
+        double lucroBruto   = receitaAposDesconto - custoTotal;
+        double imposto      = receitaAposDesconto * (IMPOSTO_PCT / 100.0); // base: receita após desconto
+        double lucroLiquido = lucroBruto - imposto;
+
+        // 4) Saída formatada (printf)
+        System.out.println();
+        System.out.println("--- Relatório Financeiro ---");
+        System.out.printf("Produto: %s%n", nomeProduto);
+        System.out.printf("Preço de compra:                 R$ %.2f%n", precoCompra);
+        System.out.printf("Preço de venda:                  R$ %.2f%n", precoVenda);
+        System.out.printf("Desconto aplicado:               %.2f%%%n", descontoPct);
+        System.out.printf("Receita total (sem desconto):    R$ %.2f%n", receitaTotal);
+        System.out.printf("Receita após desconto:           R$ %.2f%n", receitaAposDesconto);
+        System.out.printf("Custo total:                     R$ %.2f%n", custoTotal);
+        System.out.printf("Lucro bruto:                     R$ %.2f%n", lucroBruto);
+        System.out.printf("Imposto (%.0f%% sobre receita):   R$ %.2f%n", IMPOSTO_PCT, imposto);
+        System.out.printf("Lucro líquido:                   R$ %.2f%n", lucroLiquido);
+
+        String resultado = (lucroLiquido >= 0) ? "LUCRO" : "PREJUÍZO";
+        System.out.printf("%nResumo: O produto \"%s\" gerou %s de R$ %.2f.%n",
+                nomeProduto, resultado, Math.abs(lucroLiquido));
+
+        sc.close();
+    }
+}
+  
